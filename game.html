@@ -96,6 +96,10 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; text-transform:
 .pl { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .roles { display: flex; gap: 6px; }
 .chip.mini { flex: 1; align-items: center; font-size: .95rem; padding: 5px 8px 4px; }
+.names select.lvl { font: inherit; font-size: 1rem; font-weight: 600; padding: 8px 10px; border: 3px solid var(--line); border-radius: 8px; background: var(--blue-deep); color: var(--white); min-height: 44px; width: 100%; }
+.lesson-for { width: 100%; margin-top: 6px; }
+.for-tag { display: inline-block; background: var(--gold); color: var(--line); border: 2px solid var(--line); border-radius: 6px; padding: 1px 10px 0; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-size: .95rem; }
+.lesson-card .pic.many { font-size: clamp(3rem, 10vw, 5rem); }
 .sub-h { margin: 4px 0 -4px; font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; font-size: 1.1rem; color: var(--gold); }
 .chip.static { flex: none; cursor: default; background: var(--blue-deep); }
 .names input {
@@ -284,7 +288,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; text-transform:
         </button>
         <p class="sub-h">Wrong answers on the board</p>
         <div class="chips" id="penalty" role="group" aria-label="Wrong answers on the board"></div>
-        <p class="sub-h">How kids answer</p>
+        <p class="sub-h" id="answers-h">How kids answer</p>
         <div class="chips" id="answers" role="group" aria-label="How kids answer"></div>
       </div>
       <div class="panel">
@@ -2381,8 +2385,8 @@ const PENALTIES = [
 ];
 /* Kids pick from 4 choices, or say the answer out loud and check it, like the grown-ups do. */
 const ANSWER_STYLES = [
-  { id: "pick", name: "Pick from 4 choices", sub: "Multiple choice" },
-  { id: "say",  name: "Say it out loud",     sub: "Harder! No choices to help" },
+  { id: "pick", name: "Pick from 4 choices", sub: "Multiple choice", short: "🔤 Pick" },
+  { id: "say",  name: "Say it out loud",     sub: "Harder! No choices to help", short: "🗣️ Say it" },
 ];
 /* A few kid questions only make sense with the choices showing ("Which of these..."), so they keep them. */
 /* Preschool answers start with a picture ("🐄 Cow"). It's shown big so kids who can't read yet can pick by looking,
@@ -2412,6 +2416,9 @@ function load(key, fallback) { try { const v = localStorage.getItem(key); return
 function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
 
 let prefs = Object.assign({ count: 1, names: DEFAULT_NAMES.slice(), level: "all", read: true, bot: false, botLevel: "medium", topics: "mix", family: false, roles: ["kid", "grown", "grown", "kid"], penalty: "off", answers: "pick" }, load("bb-prefs", {}));
+/* Each player has their own level and answer style (older saves had one setting for everyone). */
+if (!Array.isArray(prefs.levels)) prefs.levels = [0, 1, 2, 3].map(() => prefs.level || "all");
+if (!Array.isArray(prefs.says)) prefs.says = [0, 1, 2, 3].map(() => prefs.answers || "pick");
 
 /* ===== Computer player ===== */
 const BOT_NAME = "Robo";
@@ -2425,6 +2432,9 @@ const botLevel = () => BOT_LEVELS.find((l) => l.id === prefs.botLevel) || BOT_LE
 const botGetsIt = (row) => Math.random() < botLevel().acc - row * 0.05;
 const isBot = (p) => !!(p && p.bot);
 const isGrown = (p) => !!(p && p.role === "grown");
+/* Kids who answer by saying it out loud (no choices). Robo always picks. Games saved before per-kid settings used S.say. */
+const saysIt = (p) => !isBot(p) && !!(p.say ?? S.say);
+const humanKids = () => S.players.filter((p) => !isBot(p) && !(S.family && isGrown(p)));
 /* "Grown-ups only" means nobody outside a Family game. */
 const penaltySetting = () => (prefs.penalty === "grown" && !prefs.family ? "off" : prefs.penalty || "off");
 const losesPoints = (p) => S.penalty === "all" || (S.penalty === "grown" && S.family && isGrown(p));
@@ -2463,11 +2473,10 @@ function gk(key) {
 const catById = (id) => BANK.find((c) => c.id === id) || FAMILY.find((c) => c.id === id);
 
 /* Preschool questions (group "pre") are only used at the Preschool level, and only they are. */
-const preGame = () => gameLevel().id === "pre";
-const levelFits = (c) => (c.group === "pre") === preGame();
-function kidCands(ids) {
-  let cats = BANK.filter((c) => (ids.includes("*") || ids.includes(c.id)) && levelFits(c));
-  if (!cats.length) cats = BANK.filter(levelFits); // a Family topic with no preschool questions borrows from all of them
+function kidCands(ids, pre) {
+  const fits = (c) => (c.group === "pre") === pre;
+  let cats = BANK.filter((c) => (ids.includes("*") || ids.includes(c.id)) && fits(c));
+  if (!cats.length) cats = BANK.filter(fits); // a shared topic with no preschool questions borrows from all of them
   return cats.flatMap((cat) => cat.qs.map((item, i) => ({ k: cat.id + "-" + i, g: item[0], a: item[3].toLowerCase() })));
 }
 
@@ -2500,6 +2509,16 @@ function pickClues(cands, range, used, n = 5) {
   out.forEach((c) => used.add(c.k));
   return out.map((c) => c.k);
 }
+/* Kid questions for one level in one topic (a kid category, or a shared topic with a `kids` list).
+   If the topic runs short because other levels took questions, it may share some with them. */
+function pickKids(cat, lv, used, n = 5) {
+  const level = LEVELS.find((l) => l.id === lv) || LEVELS[LEVELS.length - 1];
+  const range = n === 1 ? [level.range[1], level.range[1]] : level.range;
+  const cands = kidCands(cat.kids || [cat.id], lv === "pre");
+  let keys = pickClues(cands, range, used, n);
+  if (keys.length < n) { keys.forEach((k) => used.delete(k)); keys = pickClues(cands, range, new Set(), n); keys.forEach((k) => used.add(k)); }
+  return keys;
+}
 /* Pick n grown-up questions for a Family topic, easiest to hardest. Each clue has a difficulty from 1 to 5:
    the 100 square aims for 1 and the 500 square for 5 (a single Final question aims for 5). Unseen clues come first. */
 function pickGrown(fam, used, n = 5) {
@@ -2521,34 +2540,54 @@ function pickGrown(fam, used, n = 5) {
   return out.map((c) => c.k);
 }
 
-const gameLevel = () => LEVELS.find((l) => l.id === prefs.level) || LEVELS[3];
 const fitsTopics = (c) => prefs.topics === "mix" || (prefs.topics === "fun") === (c.group === "fun");
+/* Who plays at which level. Every kid has their own level, and each square holds one question per level in the game.
+   Shared topics (the Family list) are used in a Family game, or when a preschooler plays with older kids,
+   because preschool and grade-school questions live in different categories. */
+function gameSetup() {
+  const family = !!prefs.family && prefs.count >= 2;
+  const lvOf = (i) => (LEVELS.some((l) => l.id === prefs.levels[i]) ? prefs.levels[i] : "all");
+  const kids = [0, 1, 2, 3].slice(0, prefs.count).filter((i) => !family || (prefs.roles[i] || "kid") === "kid");
+  let levels = [...new Set(kids.map(lvOf))];
+  if (!levels.length) levels = [lvOf(0)];
+  const pres = levels.filter((l) => l === "pre").length;
+  return { family, levels, lvOf, shared: family || (pres > 0 && pres < levels.length), pre: pres === levels.length };
+}
 /* Preschool has its own topics and ignores the Topics setting. */
-const boardFits = (c) => levelFits(c) && (preGame() || fitsTopics(c));
+const catFits = (c, G) => (G.pre ? c.group === "pre" : c.group !== "pre" && fitsTopics(c));
 
 /* Five topics that haven't been used yet this game. Mix = at least 2 of each kind. */
-function chooseCats(usedIds, family) {
-  if (family) return shuffle(FAMILY.filter((c) => !usedIds.includes(c.id))).slice(0, 5);
-  const avail = BANK.filter((c) => !usedIds.includes(c.id) && boardFits(c));
-  if (prefs.topics !== "mix" || preGame()) return shuffle(avail).slice(0, 5);
+function chooseCats(usedIds, G) {
+  if (G.shared) return shuffle(FAMILY.filter((c) => !usedIds.includes(c.id))).slice(0, 5);
+  let avail = BANK.filter((c) => !usedIds.includes(c.id) && catFits(c, G));
+  // Kids at different levels each need 5 questions from a topic, so skip the small topics when there are enough others
+  const roomy = avail.filter((c) => c.qs.length >= 5 * G.levels.length);
+  if (roomy.length >= 6) avail = roomy;
+  if (prefs.topics !== "mix" || G.pre) return shuffle(avail).slice(0, 5);
   const school = shuffle(avail.filter((c) => c.group !== "fun"));
   const fun = shuffle(avail.filter((c) => c.group === "fun"));
   const rest = shuffle(school.slice(2).concat(fun.slice(2)));
-  return shuffle(school.slice(0, 2).concat(fun.slice(0, 2), rest[0]));
+  return shuffle(school.slice(0, 2).concat(fun.slice(0, 2), rest).slice(0, 5));
 }
 /* Every square holds a kid question (k). In the Family game it also holds a grown-up one (p). */
-function buildCols(cats, mult, family, used) {
+function buildCols(cats, mult, G, used) {
   return cats.map((cat) => {
-    const kids = pickClues(kidCands(family ? cat.kids : [cat.id]), gameLevel().range, used);
-    const grown = family ? pickGrown(cat, used) : [];
-    return { cat: cat.id, clues: kids.map((k, r) => ({ k, p: grown[r] || null, value: VALUES[r] * mult, done: false, ok: null })) };
+    const ks = {};
+    G.levels.forEach((lv) => { ks[lv] = pickKids(cat, lv, used); });
+    const grown = G.family ? pickGrown(cat, used) : [];
+    const main = ks[G.levels[0]];
+    return { cat: cat.id, clues: main.map((k, r) => ({ k, ks: levelKeys(G.levels, (lv) => ks[lv][r] || k), p: grown[r] || null, value: VALUES[r] * mult, done: false, ok: null })) };
   });
 }
+const levelKeys = (levels, fn) => levels.reduce((o, lv) => { o[lv] = fn(lv); return o; }, {});
+/* The kid question this player gets on a square (or the Final). Older saved games have only `k`. */
+const kidKey = (cl, p) => (cl.ks && p && cl.ks[p.level]) || cl.k;
+const allKids = (cl) => (cl.ks ? Object.values(cl.ks) : []).concat(cl.k);
 /* Keys already on a board or in the final, so nothing repeats within a game. */
 function usedKeys() {
   const u = new Set();
-  S.past.concat(S.cols).forEach((col) => col.clues.forEach((cl) => { u.add(cl.k); if (cl.p) u.add(cl.p); }));
-  u.add(S.final.k); if (S.final.p) u.add(S.final.p);
+  S.past.concat(S.cols).forEach((col) => col.clues.forEach((cl) => { allKids(cl).forEach((k) => u.add(k)); if (cl.p) u.add(cl.p); }));
+  allKids(S.final).forEach((k) => u.add(k)); if (S.final.p) u.add(S.final.p);
   return u;
 }
 /* Daily Double squares go in different columns, never in the top (easiest) row. */
@@ -2557,30 +2596,32 @@ function placeStars(n) {
 }
 
 function newGame() {
-  const level = gameLevel();
-  const family = !!prefs.family && prefs.count >= 2;
+  const G = gameSetup(), family = G.family;
   const used = new Set();
-  const boardCats = chooseCats([], family);
-  // Final question: a topic not on the board, hardest kid question for the chosen grades
-  const finalCat = pick(family ? FAMILY.filter((c) => !boardCats.includes(c)) : BANK.filter((c) => !boardCats.includes(c) && boardFits(c)));
-  const cols = buildCols(boardCats, 1, family, used);
-  const fk = pickClues(kidCands(family ? finalCat.kids : [finalCat.id]), [level.range[1], level.range[1]], used, 1)[0];
+  const boardCats = chooseCats([], G);
+  // Final question: a topic not on the board, the hardest kid question for each level
+  const finalCat = pick(G.shared ? FAMILY.filter((c) => !boardCats.includes(c)) : BANK.filter((c) => !boardCats.includes(c) && catFits(c, G)));
+  const cols = buildCols(boardCats, 1, G, used);
+  const fks = levelKeys(G.levels, (lv) => pickKids(finalCat, lv, used, 1)[0]);
+  const fk = fks[G.levels[0]];
   const fp = family ? pickGrown(finalCat, used, 1)[0] : null;
   S = {
     screen: "lesson",
     family,
+    shared: G.shared,
+    pre: G.pre,
+    levels: G.levels,
     penalty: penaltySetting(),
-    say: prefs.answers === "say",
-    pre: level.id === "pre",
     round: 1,
-    players: prefs.names.slice(0, prefs.count).map((n, i) => ({ name: (n || "").trim() || DEFAULT_NAMES[i], score: 0, role: family ? prefs.roles[i] || "kid" : "kid" }))
-      .concat(prefs.bot && !family ? [{ name: BOT_NAME, score: 0, bot: true }] : []),
+    // Robo plays at player 1's level
+    players: prefs.names.slice(0, prefs.count).map((n, i) => ({ name: (n || "").trim() || DEFAULT_NAMES[i], score: 0, role: family ? prefs.roles[i] || "kid" : "kid", level: G.lvOf(i), say: prefs.says[i] === "say" }))
+      .concat(prefs.bot && !family ? [{ name: BOT_NAME, score: 0, bot: true, level: G.lvOf(0) }] : []),
     cols,
     past: [],
     stars: placeStars(1),
     turn: 0,
     lessonIdx: 0,
-    final: { cat: finalCat.id, k: fk, p: fp, step: 0, player: 0, wagers: [], answers: [] },
+    final: { cat: finalCat.id, k: fk, ks: fks, p: fp, step: 0, player: 0, wagers: [], answers: [] },
   };
 }
 
@@ -2589,7 +2630,7 @@ function startDoubleRound() {
   const usedCats = S.past.concat(S.cols).map((c) => c.cat).concat(S.final.cat);
   const used = usedKeys();
   S.past = S.past.concat(S.cols);
-  S.cols = buildCols(chooseCats(usedCats, S.family), 2, S.family, used);
+  S.cols = buildCols(chooseCats(usedCats, S), 2, S, used);
   S.stars = placeStars(2);
   S.round = 2;
   const low = Math.min(...S.players.map((p) => p.score));
@@ -2667,26 +2708,39 @@ function show(screen) {
 function renderHome() {
   const fam = prefs.family;
   if (fam && prefs.count < 2) prefs.count = 2;
+  const G = gameSetup(), perKid = prefs.count >= 2;
   $("player-count").innerHTML = (fam ? [2, 3, 4] : [1, 2, 3, 4]).map((n) =>
     `<button type="button" class="chip round" data-n="${n}" aria-pressed="${prefs.count === n}">${n}</button>`).join("");
   $("family-toggle").setAttribute("aria-pressed", String(fam));
-  $("names").innerHTML = Array.from({ length: prefs.count }, (_, i) =>
-    `<div class="pl"><input id="name-${i}" type="text" maxlength="14" autocomplete="off" aria-label="Player ${i + 1} name" placeholder="${DEFAULT_NAMES[i]}" value="${esc(prefs.names[i] === DEFAULT_NAMES[i] ? "" : prefs.names[i] || "")}">
+  // With 2 or more players, each kid picks their own level and answer style here
+  $("names").innerHTML = Array.from({ length: prefs.count }, (_, i) => {
+    const kid = !fam || (prefs.roles[i] || "kid") === "kid";
+    return `<div class="pl"><input id="name-${i}" type="text" maxlength="14" autocomplete="off" aria-label="Player ${i + 1} name" placeholder="${DEFAULT_NAMES[i]}" value="${esc(prefs.names[i] === DEFAULT_NAMES[i] ? "" : prefs.names[i] || "")}">
       ${fam ? `<div class="roles" role="group" aria-label="Player ${i + 1} plays as">${ROLES.map((r) =>
-        `<button type="button" class="chip mini" data-p="${i}" data-role="${r.id}" aria-pressed="${(prefs.roles[i] || "kid") === r.id}">${r.icon} ${r.name}</button>`).join("")}</div>` : ""}</div>`).join("");
+        `<button type="button" class="chip mini" data-p="${i}" data-role="${r.id}" aria-pressed="${(prefs.roles[i] || "kid") === r.id}">${r.icon} ${r.name}</button>`).join("")}</div>` : ""}
+      ${perKid && kid ? `<select class="lvl" data-p="${i}" aria-label="Player ${i + 1} level">${LEVELS.map((l) =>
+        `<option value="${l.id}"${G.lvOf(i) === l.id ? " selected" : ""}>${l.name}</option>`).join("")}</select>
+      <div class="roles" role="group" aria-label="Player ${i + 1} answers by">${ANSWER_STYLES.map((o) =>
+        `<button type="button" class="chip mini" data-p="${i}" data-say="${o.id}" aria-pressed="${(prefs.says[i] || "pick") === o.id}">${o.short}</button>`).join("")}</div>` : ""}</div>`;
+  }).join("");
   $("bot-toggle").hidden = fam;
-  $("level-hint").textContent = fam ? "This sets the kid questions. Grown-ups get real Jeopardy-style clues." : prefs.level === "pre" ? "Preschool answers have pictures, so you don't need to read. Turn on “Read questions out loud”!" : "Easy questions are worth 100. The hardest are worth 500.";
-  const pre = prefs.level === "pre" && !fam;
-  $("topics-hint").textContent = fam ? "Everyone shares these topics. Each game picks 5 of them." : pre ? "Preschool has its own topics. Each game picks 5 of them." : "Favorites are books, sports, movies, and TV.";
-  $("topics").hidden = fam || pre;
+  $("level-hint").textContent = perKid ? "Each kid picks a level and how they answer, under their name." + (fam ? " Grown-ups get real Jeopardy-style clues." : "")
+    : G.pre ? "Preschool answers have pictures, so you don't need to read. Turn on “Read questions out loud”!" : "Easy questions are worth 100. The hardest are worth 500.";
+  $("levels").hidden = perKid;
+  $("answers").hidden = $("answers-h").hidden = perKid;
+  const pre = G.pre && !G.shared;
+  $("topics-hint").textContent = fam ? "Everyone shares these topics. Each game picks 5 of them."
+    : G.shared ? "A preschooler is playing with older kids, so everyone shares these topics. Each game picks 5 of them."
+    : pre ? "Preschool has its own topics. Each game picks 5 of them." : "Favorites are books, sports, movies, and TV.";
+  $("topics").hidden = G.shared || pre;
   $("penalty").innerHTML = PENALTIES.filter((o) => fam || !o.family).map((o) =>
     `<button type="button" class="chip" data-pen="${o.id}" aria-pressed="${penaltySetting() === o.id}">${o.name}<small>${o.sub}</small></button>`).join("");
   $("answers").innerHTML = ANSWER_STYLES.map((o) =>
-    `<button type="button" class="chip" data-ans="${o.id}" aria-pressed="${(prefs.answers || "pick") === o.id}">${o.name}<small>${o.sub}</small></button>`).join("");
-  $("fam-topics").hidden = !fam && !pre;
+    `<button type="button" class="chip" data-ans="${o.id}" aria-pressed="${(prefs.says[0] || "pick") === o.id}">${o.name}<small>${o.sub}</small></button>`).join("");
+  $("fam-topics").hidden = !G.shared && !pre;
   $("fam-topics").innerHTML = (pre ? BANK.filter((c) => c.group === "pre") : FAMILY).map((t) => `<span class="chip mini static">${t.emoji} ${esc(t.name)}</span>`).join("");
   $("levels").innerHTML = LEVELS.map((l) =>
-    `<button type="button" class="chip" data-level="${l.id}" aria-pressed="${prefs.level === l.id}">${l.name}<small>${l.sub}</small></button>`).join("");
+    `<button type="button" class="chip" data-level="${l.id}" aria-pressed="${G.lvOf(0) === l.id}">${l.name}<small>${l.sub}</small></button>`).join("");
   $("read-toggle").setAttribute("aria-pressed", String(prefs.read && canSpeak));
   $("read-toggle").hidden = !canSpeak;
   $("topics").innerHTML = TOPICS.map((t) =>
@@ -2702,8 +2756,14 @@ $("topics").addEventListener("click", (e) => {
 });
 $("family-toggle").addEventListener("click", () => { readNames(); prefs.family = !prefs.family; save("bb-prefs", prefs); renderHome(); sndTap(); });
 $("names").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-role]"); if (!b) return;
-  readNames(); prefs.roles[+b.dataset.p] = b.dataset.role; save("bb-prefs", prefs); renderHome(); sndTap();
+  const b = e.target.closest("[data-role], [data-say]"); if (!b) return;
+  readNames();
+  if (b.dataset.role) prefs.roles[+b.dataset.p] = b.dataset.role; else prefs.says[+b.dataset.p] = b.dataset.say;
+  save("bb-prefs", prefs); renderHome(); sndTap();
+});
+$("names").addEventListener("change", (e) => {
+  const sel = e.target.closest("select.lvl"); if (!sel) return;
+  readNames(); prefs.levels[+sel.dataset.p] = sel.value; save("bb-prefs", prefs); renderHome(); sndTap();
 });
 $("bot-toggle").addEventListener("click", () => { readNames(); prefs.bot = !prefs.bot; save("bb-prefs", prefs); renderHome(); sndTap(); });
 $("bot-levels").addEventListener("click", (e) => {
@@ -2723,7 +2783,7 @@ $("player-count").addEventListener("click", (e) => {
 });
 $("levels").addEventListener("click", (e) => {
   const b = e.target.closest("[data-level]"); if (!b) return;
-  readNames(); prefs.level = b.dataset.level; save("bb-prefs", prefs); renderHome(); sndTap();
+  readNames(); prefs.levels[0] = b.dataset.level; save("bb-prefs", prefs); renderHome(); sndTap();
 });
 $("penalty").addEventListener("click", (e) => {
   const b = e.target.closest("[data-pen]"); if (!b) return;
@@ -2731,7 +2791,7 @@ $("penalty").addEventListener("click", (e) => {
 });
 $("answers").addEventListener("click", (e) => {
   const b = e.target.closest("[data-ans]"); if (!b) return;
-  readNames(); prefs.answers = b.dataset.ans; save("bb-prefs", prefs); renderHome(); sndTap();
+  readNames(); prefs.says[0] = b.dataset.ans; save("bb-prefs", prefs); renderHome(); sndTap();
 });
 $("read-toggle").addEventListener("click", () => { prefs.read = !prefs.read; save("bb-prefs", prefs); renderHome(); sndTap(); });
 $("go-lesson").addEventListener("click", () => { readNames(); newGame(); startLesson(); });
@@ -2743,11 +2803,26 @@ function lessonCards() {
   S.cols.forEach((col, ci) => {
     const cat = catById(col.cat);
     cards.push({ type: "intro", ci, cat });
-    col.clues.forEach((cl) => cards.push({ type: "fact", ci, cat, item: qk(cl.k) }));
+    col.clues.forEach((cl) => cards.push({ type: "fact", ci, cat, items: lessonItems(cl) }));
   });
-  if (S.round !== 2) cards.push({ type: "final", item: qk(S.final.k) });
+  if (S.round !== 2) cards.push({ type: "final", items: lessonItems(S.final) });
   cards.push({ type: "ready" });
   return cards;
+}
+/* One fact per level on each card. With more than one level, each fact is labeled with the kids it's for. */
+function lessonItems(cl) {
+  const levels = S.levels || [null];
+  return levels.map((lv) => ({
+    item: qk((cl.ks && cl.ks[lv]) || cl.k),
+    who: levels.length < 2 ? "" : S.players.filter((p) => !isBot(p) && !(S.family && isGrown(p)) && p.level === lv).map((p) => p.name).join(" & "),
+  }));
+}
+function lessonFacts(c) {
+  if (c.items.length === 1) return { html: `<p class="fact">${c.items[0].item.f}</p>`, say: plain(c.items[0].item.f) };
+  return {
+    html: c.items.map((x) => `<div class="lesson-for">${x.who ? `<span class="for-tag">For ${esc(x.who)}</span>` : ""}<p class="fact">${x.item.f}</p></div>`).join(""),
+    say: c.items.map((x) => (x.who ? "For " + x.who + ": " : "") + plain(x.item.f)).join(" "),
+  };
 }
 function startLesson(fromBoard) {
   S.lessonFromBoard = !!fromBoard;
@@ -2771,21 +2846,23 @@ function renderLesson() {
       <p class="fact">${esc(c.cat.intro)}</p>`;
     say = c.cat.name + ". " + c.cat.intro;
   } else if (c.type === "fact") {
+    const facts = lessonFacts(c), one = c.items.length === 1;
     html = `<span class="cat-pill ${COLORS[c.ci]}">${c.cat.emoji} ${esc(c.cat.name)}</span>
-      <div class="pic" aria-hidden="true">${c.item.e}</div>
-      <p class="fact">${c.item.f}</p>
-      <p class="peek">On the board you might see: <strong>${esc(c.item.text)}</strong></p>`;
-    say = c.item.f;
+      <div class="pic${one ? "" : " many"}" aria-hidden="true">${c.items.map((x) => x.item.e).join(" ")}</div>
+      ${facts.html}
+      ${one ? `<p class="peek">On the board you might see: <strong>${esc(c.items[0].item.text)}</strong></p>` : ""}`;
+    say = facts.say;
   } else if (c.type === "final") {
+    const facts = lessonFacts(c), one = c.items.length === 1;
     html = `<span class="cat-pill c1">⭐ Final Jeopardy sneak peek</span>
-      <div class="pic" aria-hidden="true">${c.item.e}</div>
-      <p class="fact">${c.item.f}</p>
-      <p class="peek">This one is saved for the very last question. Try to remember it!</p>`;
-    say = "Final Jeopardy sneak peek! " + c.item.f;
+      <div class="pic${one ? "" : " many"}" aria-hidden="true">${c.items.map((x) => x.item.e).join(" ")}</div>
+      ${facts.html}
+      <p class="peek">${one ? "This one is" : "These are"} saved for the very last question. Try to remember!</p>`;
+    say = "Final Jeopardy sneak peek! " + facts.say;
   } else {
     html = `<div class="pic" aria-hidden="true">🎉</div>
       <h3>You're ready!</h3>
-      <p class="fact">You learned ${cards.filter((x) => x.type === "fact" || x.type === "final").length} facts. Now let's see how many you remember.</p>`;
+      <p class="fact">You learned ${cards.reduce((n, x) => n + (x.items ? x.items.length : 0), 0)} facts. Now let's see how many you remember.</p>`;
     say = "You're ready! Now let's see how many you remember.";
   }
   $("lesson-card").innerHTML = html;
@@ -2815,9 +2892,9 @@ function renderBoard() {
     `<div class="score ${multi && i === S.turn ? "turn" : ""}"><span>${nameTag(p)}</span><span class="pts">${p.score}</span></div>`).join("");
   const now = S.players[S.turn], botTurn = isBot(now);
   $("round-tag").textContent = (S.round === 2 ? "Double Jeopardy · Double points!" : "Round 1")
-    + (S.pre ? " · Preschool" : "")
+    + (S.levels && S.levels.length === 1 && S.levels[0] === "pre" ? " · Preschool" : "")
     + (S.penalty === "all" ? " · Misses lose points" : S.penalty === "grown" && S.family ? " · Grown-up misses lose points" : "")
-    + (S.say ? " · Say it out loud" : "");
+    + (humanKids().length && humanKids().every(saysIt) ? " · Say it out loud" : "");
   $("round-tag").classList.toggle("double", S.round === 2);
   $("turn-line").textContent = botTurn ? `🤖 ${now.name} is picking a square…`
     : S.family ? `${isGrown(now) ? "🧑" : "🧒"} ${now.name}, pick a square! (${isGrown(now) ? "grown-up" : "kid"} questions)`
@@ -2929,10 +3006,10 @@ function openClue(ci, ri, boost, bet, who = S.turn, passed = []) {
   if (isStar && bet === undefined) return openStarBet(ci, ri);
   const player = S.players[who];
   const grown = !!(S.family && cl.p && (isGrown(player) || boost));
-  const item = grown ? gk(cl.p) : qk(cl.k);
+  const item = grown ? gk(cl.p) : qk(kidKey(cl, player));
   const base = isStar ? bet : cl.value;
   const canBoost = !!(S.family && !grown && cl.p && !isBot(player) && base > 0);
-  const say = !grown && !!S.say && !isBot(player) && !needsChoices(item); // kid says the answer out loud, no choices
+  const say = !grown && saysIt(player) && !needsChoices(item); // kid says the answer out loud, no choices
   current = { ci, ri, item, grown, say, boost: !!boost, isStar, bet, who, passed, value: base * (boost ? 3 : 1), risk: base, order: grown ? [] : shuffle([item.a, ...item.w]) };
   const multi = S.players.length > 1;
   const passer = passed.length ? S.players[passed[passed.length - 1]] : null;
@@ -3073,7 +3150,7 @@ function renderRoundBreak() {
 }
 
 /* ----- Final Jeopardy ----- */
-function startFinal() { S.final.step = 0; S.final.player = 0; S.final.wagers = []; S.final.answers = []; S.final.order = null; show("final"); renderFinal(); }
+function startFinal() { S.final.step = 0; S.final.player = 0; S.final.wagers = []; S.final.answers = []; S.final.orders = {}; show("final"); renderFinal(); }
 function wagerOptions(sc) {
   return sc > 0 ? betOptions(sc) : [{ v: 500, t: "Free try!" }];
 }
@@ -3099,8 +3176,8 @@ function renderFinal() {
   }
   const p = S.players[F.player], bot = isBot(p);
   const grown = !!(S.family && isGrown(p) && F.p);
-  const item = grown ? gk(F.p) : qk(F.k);
-  const say = !grown && !!S.say && !bot && !needsChoices(item);
+  const item = grown ? gk(F.p) : qk(kidKey(F, p));
+  const say = !grown && saysIt(p) && !needsChoices(item);
   if (F.step === 1) {
     const sc = p.score, opts = wagerOptions(sc);
     const choose = (o) => { F.wagers[F.player] = { v: o.v, free: sc <= 0 }; F.step = 2; sndTap(); renderFinal(); };
@@ -3127,7 +3204,8 @@ function renderFinal() {
     return;
   }
   if (F.step === 2) {
-    const order = grown || say ? [] : F.order || (F.order = shuffle([item.a, ...item.w]));
+    F.orders = F.orders || {};
+    const order = grown || say ? [] : F.orders[item.key] || (F.orders[item.key] = shuffle([item.a, ...item.w]));
     card.innerHTML = `<span class="cat-pill">${cat.emoji} ${esc(cat.name)} · ${multi ? nameTag(p) + " · " : ""}bet ${F.wagers[F.player].v}</span>
       ${grown ? `<span class="grown-tag">Grown-up question</span>` : ""}
       <p class="q" id="clue-q">${esc(item.text)}</p>
@@ -3210,6 +3288,8 @@ function start(data) {
     // Games saved before squares stored question keys
     S.past.concat(S.cols).forEach((col) => col.clues.forEach((cl) => { if (!cl.k) cl.k = col.cat + "-" + cl.idx; }));
     if (!S.final.k) S.final.k = S.final.cat + "-" + S.final.idx;
+    // Games saved before each kid had a level: one level for all
+    if (!S.levels) S.levels = [null];
     if (S.screen === "lesson") { show("lesson"); renderLesson(); }
     else if (S.screen === "break") startRoundBreak();
     else if (S.screen === "final") { show("final"); renderFinal(); }
