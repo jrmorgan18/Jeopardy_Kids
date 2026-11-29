@@ -203,6 +203,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; text-transform:
 .choice.wrong { background: var(--wrong); text-decoration: line-through; text-decoration-thickness: 2px; }
 .choice.bot-pick { outline: 4px solid var(--gold); outline-offset: 2px; }
 .choice[disabled] { cursor: default; }
+.choice .cpic { flex: none; font-size: clamp(2rem, 6vw, 2.8rem); line-height: 1; }
 .choice.dim { opacity: .45; }
 .result { border: 3px solid var(--line); border-radius: 10px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; text-align: center; }
 .result.ok { background: var(--right-bg); }
@@ -1071,6 +1072,176 @@ const BANK = [
   [5,"🌊","Which American swimmer is famous for winning long races like the 800 and 1,500 meters?","Katie Ledecky",["Simone Biles","Allyson Felix","Serena Williams"],"<b>Katie Ledecky</b> is a distance swimming superstar with many gold medals."],
   [5,"🔟","What is the Olympic event with ten track-and-field contests, like running, jumping, and throwing?","The decathlon",["The triathlon","The marathon","The pentathlon"],"<b>Decathlon</b> means ten contests. “Deca” means ten!"],
   [5,"🫒","In ancient Greece, what did Olympic winners get as their prize?","A crown of olive leaves",["A gold medal","A chariot","A bag of coins"],"Ancient winners got <b>a crown of olive leaves</b>. Gold medals came much later."],
+ ]},
+ /* ----- Preschool (ages 3–5). Grade 0 = easiest, 0.5 = a little harder. Only used at the Preschool level.
+    Answers start with a picture so non-readers can pick by looking. ----- */
+ { id: "p_colors", group: "pre", name: "Colors", emoji: "🎨", intro: "Let's find all the colors of the rainbow!", qs: [
+  [0,"🍌","What color is a banana?","🟡 Yellow",["🔴 Red","🔵 Blue","🟢 Green"],"A banana is <b>yellow</b>. Peel it and eat it!"],
+  [0,"🌿","What color is grass?","🟢 Green",["🟣 Purple","🟠 Orange","🔴 Red"],"Grass is <b>green</b>. It feels soft on your feet!"],
+  [0,"🍓","What color is a strawberry?","🔴 Red",["🔵 Blue","🟡 Yellow","🟢 Green"],"A strawberry is <b>red</b>. Yum!"],
+  [0,"🌤️","What color is the sky on a sunny day?","🔵 Blue",["🟢 Green","🔴 Red","🟤 Brown"],"On a sunny day, the sky is <b>blue</b>."],
+  [0,"🥕","What color is a carrot?","🟠 Orange",["🔵 Blue","🟣 Purple","⚪ White"],"A carrot is <b>orange</b>. Bunnies love them!"],
+  [0,"⛄","What color is snow?","⚪ White",["⚫ Black","🔴 Red","🟢 Green"],"Snow is <b>white</b>. Brrr, it's cold!"],
+  [0,"🍇","What color are grapes?","🟣 Purple",["🟠 Orange","🟡 Yellow","🔵 Blue"],"These grapes are <b>purple</b>. Some grapes are green, too!"],
+  [0.5,"🎃","What color is a pumpkin?","🟠 Orange",["🟣 Purple","🔵 Blue","⚪ White"],"A pumpkin is <b>orange</b>. We carve them on Halloween!"],
+  [0.5,"🐸","What color is a frog?","🟢 Green",["🔴 Red","🟣 Purple","🟡 Yellow"],"Most frogs are <b>green</b>. That helps them hide in the leaves."],
+  [0.5,"🍫","What color is chocolate?","🟤 Brown",["🟢 Green","🔵 Blue","🟡 Yellow"],"Chocolate is <b>brown</b>. Mmm!"],
+  [0.5,"🚒","What color is a fire truck?","🔴 Red",["🟢 Green","🟣 Purple","🟤 Brown"],"A fire truck is <b>red</b>. Wee-oo, wee-oo!"],
+  [0.5,"🌙","What color is the sky at night?","⚫ Black",["🟡 Yellow","🟠 Orange","🟢 Green"],"At night the sky is dark, almost <b>black</b>. Then the stars come out!"],
+ ]},
+ { id: "p_shapes", group: "pre", name: "Shapes", emoji: "🔷", intro: "Circles, squares, triangles, and stars!", qs: [
+  [0,"⚽","What shape is a ball?","⚪ Circle",["🔺 Triangle","🟦 Square","⭐ Star"],"A ball is round like a <b>circle</b>. It rolls!"],
+  [0,"🍕","What shape is a slice of pizza?","🔺 Triangle",["⚪ Circle","⭐ Star","❤️ Heart"],"A slice of pizza looks like a <b>triangle</b>."],
+  [0,"⭐","Which of these is a star?","⭐ Star",["⚪ Circle","🟦 Square","🔺 Triangle"],"A <b>star</b> has 5 points. Twinkle, twinkle!"],
+  [0,"💖","What shape do we draw to say “I love you”?","❤️ Heart",["🔺 Triangle","🟦 Square","⭐ Star"],"A <b>heart</b> means love!"],
+  [0,"🍪","What shape is a cookie?","⚪ Circle",["🔺 Triangle","⭐ Star","🟦 Square"],"Most cookies are round like a <b>circle</b>."],
+  [0,"🍩","What shape is a donut?","⚪ Circle",["🟦 Square","🔺 Triangle","❤️ Heart"],"A donut is a <b>circle</b> with a hole in the middle!"],
+  [0,"🔺","Which of these is a triangle?","🔺 Triangle",["⚪ Circle","🟦 Square","❤️ Heart"],"A <b>triangle</b> has 3 sides and 3 pointy corners."],
+  [0.5,"🟦","Which of these is a square?","🟦 Square",["🔺 Triangle","⚪ Circle","⭐ Star"],"A <b>square</b> has 4 sides that are all the same."],
+  [0.5,"📐","How many sides does a triangle have?","3",["2","4","5"],"A triangle has <b>3</b> sides. Tri means three!"],
+  [0.5,"🧇","How many corners does a square have?","4",["3","5","2"],"A square has <b>4</b> corners. Count them: 1, 2, 3, 4!"],
+  [0.5,"🥚","What shape is an egg?","🥚 Oval",["🟦 Square","🔺 Triangle","⭐ Star"],"An egg is an <b>oval</b>. It's like a stretched-out circle."],
+  [0.5,"🌙","Which of these is a moon?","🌙 Moon",["⭐ Star","❤️ Heart","🔺 Triangle"],"Sometimes the <b>moon</b> looks skinny and curved, like a banana!"],
+ ]},
+ { id: "p_count", group: "pre", name: "Counting", emoji: "🔢", intro: "Let's count! 1, 2, 3, 4, 5!", qs: [
+  [0,"🦆","How many ducks? 🦆🦆","2",["1","3","4"],"There are <b>2</b> ducks. Quack, quack!"],
+  [0,"👃","How many noses do you have?","1",["2","3","4"],"You have <b>1</b> nose. Touch your nose!"],
+  [0,"👀","How many eyes do you have?","2",["1","3","5"],"You have <b>2</b> eyes. Blink, blink!"],
+  [0,"🍎","How many apples? 🍎🍎🍎","3",["2","4","5"],"There are <b>3</b> apples. 1, 2, 3!"],
+  [0,"🐶","How many legs does a dog have?","4",["2","3","6"],"A dog has <b>4</b> legs. It can run fast!"],
+  [0,"🚲","How many wheels does a bike have?","2",["1","3","4"],"A bike has <b>2</b> wheels. Pedal, pedal!"],
+  [0,"🔢","What number comes after 1, 2, 3?","4",["5","2","1"],"1, 2, 3, <b>4</b>!"],
+  [0.5,"✋","How many fingers are on one hand?","5",["3","4","10"],"One hand has <b>5</b> fingers. Give me five!"],
+  [0.5,"⭐","How many stars? ⭐⭐⭐⭐⭐","5",["3","4","6"],"There are <b>5</b> stars. 1, 2, 3, 4, 5!"],
+  [0.5,"🍪","You have 2 cookies. You get 1 more. How many cookies now?","3",["2","4","1"],"2 cookies and 1 more makes <b>3</b> cookies!"],
+  [0.5,"🎂","Count the candles! 🕯️🕯️🕯️🕯️","4",["3","5","2"],"There are <b>4</b> candles. Make a wish!"],
+  [0.5,"🚗","How many wheels does a car have?","4",["2","3","6"],"A car has <b>4</b> wheels. Beep beep!"],
+ ]},
+ { id: "p_abc", group: "pre", name: "ABCs", emoji: "🔤", intro: "A, B, C! Let's play with letters.", qs: [
+  [0,"🅰️","What is the first letter of the alphabet?","A",["B","Z","M"],"<b>A</b> is the very first letter. A, B, C!"],
+  [0,"🍎","What letter does Apple start with?","A",["B","T","P"],"Apple starts with <b>A</b>. A says “ah” like in apple!"],
+  [0,"⚽","What letter does Ball start with?","B",["D","M","S"],"Ball starts with <b>B</b>. B, b, ball!"],
+  [0,"🐱","What letter does Cat start with?","C",["K","D","S"],"Cat starts with <b>C</b>. Meow!"],
+  [0,"🐶","What letter does Dog start with?","D",["B","G","P"],"Dog starts with <b>D</b>. Woof!"],
+  [0,"🔤","What letter comes after A?","B",["C","Z","D"],"A, <b>B</b>, C! B comes right after A."],
+  [0,"🐍","Which letter makes the “sssss” sound, like a snake?","S",["M","B","T"],"<b>S</b> says “sssss” like a snake!"],
+  [0.5,"🐒","What letter does Monkey start with?","M",["N","W","B"],"Monkey starts with <b>M</b>. Mmmm!"],
+  [0.5,"🦓","What letter does Zebra start with?","Z",["S","X","E"],"Zebra starts with <b>Z</b>. Zzzz!"],
+  [0.5,"⭕","Which letter looks like a circle?","O",["L","T","X"],"The letter <b>O</b> is round like a circle!"],
+  [0.5,"🔚","What is the last letter of the alphabet?","Z",["Y","A","X"],"<b>Z</b> is the last letter. X, Y, and Z!"],
+  [0.5,"☀️","What letter does Sun start with?","S",["Z","C","N"],"Sun starts with <b>S</b>. Sssss-sun!"],
+ ]},
+ { id: "p_sounds", group: "pre", name: "Animal Sounds", emoji: "🐮", intro: "Moo! Quack! Woof! Let's hear the animals.", qs: [
+  [0,"🥛","Which animal says “moo”?","🐄 Cow",["🐷 Pig","🦆 Duck","🐶 Dog"],"A <b>cow</b> says “moo!”"],
+  [0,"💧","Which animal says “quack”?","🦆 Duck",["🐱 Cat","🐴 Horse","🐑 Sheep"],"A <b>duck</b> says “quack, quack!”"],
+  [0,"🦴","Which animal says “woof”?","🐶 Dog",["🐄 Cow","🐷 Pig","🐸 Frog"],"A <b>dog</b> says “woof, woof!”"],
+  [0,"🧶","Which animal says “meow”?","🐱 Cat",["🐶 Dog","🦆 Duck","🐄 Cow"],"A <b>cat</b> says “meow!”"],
+  [0,"🌽","Which animal says “oink”?","🐷 Pig",["🐑 Sheep","🐴 Horse","🐱 Cat"],"A <b>pig</b> says “oink, oink!”"],
+  [0,"🧥","Which animal says “baa”?","🐑 Sheep",["🐄 Cow","🦁 Lion","🐶 Dog"],"A <b>sheep</b> says “baa!” Its fluffy wool makes sweaters."],
+  [0,"🌼","Which animal says “buzz”?","🐝 Bee",["🐸 Frog","🐍 Snake","🦉 Owl"],"A <b>bee</b> says “buzz!” Bees make honey."],
+  [0.5,"🌾","Which animal says “neigh”?","🐴 Horse",["🐷 Pig","🐑 Sheep","🦆 Duck"],"A <b>horse</b> says “neigh!” You can ride a horse."],
+  [0.5,"👑","Which animal goes “ROAR”?","🦁 Lion",["🐑 Sheep","🐭 Mouse","🐱 Cat"],"A <b>lion</b> goes “ROAR!” It's the king of the jungle."],
+  [0.5,"🌿","Which animal says “ribbit”?","🐸 Frog",["🐝 Bee","🐄 Cow","🐴 Horse"],"A <b>frog</b> says “ribbit!” Hop, hop!"],
+  [0.5,"🌅","Which animal says “cock-a-doodle-doo” in the morning?","🐓 Rooster",["🦆 Duck","🦉 Owl","🐷 Pig"],"A <b>rooster</b> says “cock-a-doodle-doo!” to wake up the farm."],
+  [0.5,"🌙","Which animal says “hoo, hoo” at night?","🦉 Owl",["🐓 Rooster","🐶 Dog","🐝 Bee"],"An <b>owl</b> says “hoo, hoo!” Owls stay up at night."],
+ ]},
+ { id: "p_babies", group: "pre", name: "Baby Animals", emoji: "🐣", intro: "Puppies, kittens, and chicks! Let's meet the babies.", qs: [
+  [0,"🐶","A puppy grows up to be a…?","🐕 Dog",["🐈 Cat","🐄 Cow","🐖 Pig"],"A <b>puppy</b> is a baby dog."],
+  [0,"🐱","A kitten grows up to be a…?","🐈 Cat",["🐕 Dog","🐑 Sheep","🦆 Duck"],"A <b>kitten</b> is a baby cat."],
+  [0,"🐣","A chick grows up to be a…?","🐔 Chicken",["🐄 Cow","🐸 Frog","🐴 Horse"],"A <b>chick</b> is a baby chicken. It hatches from an egg!"],
+  [0,"🐑","A lamb grows up to be a…?","🐑 Sheep",["🐖 Pig","🐕 Dog","🦁 Lion"],"A <b>lamb</b> is a baby sheep."],
+  [0,"🐷","A piglet grows up to be a…?","🐖 Pig",["🐄 Cow","🦆 Duck","🐈 Cat"],"A <b>piglet</b> is a baby pig. Oink!"],
+  [0,"🥚","What do baby birds hatch out of?","🥚 An egg",["🌰 A nut","🍎 An apple","🎁 A box"],"Baby birds hatch out of an <b>egg</b>. Crack!"],
+  [0,"🦆","A duckling grows up to be a…?","🦆 Duck",["🐔 Chicken","🐸 Frog","🐟 Fish"],"A <b>duckling</b> is a baby duck. Quack!"],
+  [0.5,"🐮","A calf grows up to be a…?","🐄 Cow",["🐴 Horse","🐖 Pig","🐑 Sheep"],"A <b>calf</b> is a baby cow."],
+  [0.5,"🐴","A foal grows up to be a…?","🐴 Horse",["🐄 Cow","🐕 Dog","🐑 Sheep"],"A <b>foal</b> is a baby horse."],
+  [0.5,"🐻","A cub grows up to be a…?","🐻 Bear",["🐰 Bunny","🦆 Duck","🐔 Chicken"],"A <b>cub</b> is a baby bear. Lion babies are cubs, too!"],
+  [0.5,"💧","A tadpole grows up to be a…?","🐸 Frog",["🐟 Fish","🐢 Turtle","🦆 Duck"],"A <b>tadpole</b> is a baby frog. It swims with a tail!"],
+  [0.5,"🦘","A joey rides in its mom's pouch. What animal is it?","🦘 Kangaroo",["🐻 Bear","🐒 Monkey","🐘 Elephant"],"A <b>joey</b> is a baby kangaroo."],
+ ]},
+ { id: "p_body", group: "pre", name: "My Body", emoji: "👀", intro: "Head, shoulders, knees, and toes! Let's learn about your body.", qs: [
+  [0,"🌈","What do you see with?","👀 Eyes",["👂 Ears","👃 Nose","🦶 Feet"],"You see with your <b>eyes</b>."],
+  [0,"🎵","What do you hear with?","👂 Ears",["👀 Eyes","✋ Hands","👃 Nose"],"You hear with your <b>ears</b>."],
+  [0,"🌸","What do you smell with?","👃 Nose",["👂 Ears","🦶 Feet","✋ Hands"],"You smell with your <b>nose</b>. Sniff, sniff!"],
+  [0,"👏","What do you clap with?","✋ Hands",["🦶 Feet","👃 Nose","👂 Ears"],"You clap with your <b>hands</b>. Clap, clap!"],
+  [0,"🪥","What do you brush every morning and night?","🦷 Teeth",["🦶 Feet","👂 Ears","👃 Nose"],"Brush your <b>teeth</b> to keep them clean and strong!"],
+  [0,"👟","Where do you wear your shoes?","🦶 Feet",["✋ Hands","👂 Ears","👃 Nose"],"Shoes go on your <b>feet</b>."],
+  [0,"🧢","Where do you wear a hat?","🙂 Head",["🦶 Feet","✋ Hands","🦵 Knees"],"A hat goes on your <b>head</b>."],
+  [0.5,"🍦","What do you lick an ice cream cone with?","👅 Tongue",["👃 Nose","👂 Ears","🦶 Feet"],"You lick with your <b>tongue</b>. It helps you taste, too!"],
+  [0.5,"🧤","Where do you wear mittens?","✋ Hands",["🦶 Feet","🙂 Head","👂 Ears"],"Mittens keep your <b>hands</b> warm."],
+  [0.5,"🦒","What do you use to walk and run?","🦵 Legs",["✋ Hands","👂 Ears","👀 Eyes"],"You walk and run with your <b>legs</b>."],
+  [0.5,"🦷","What do you use to chew your food?","🦷 Teeth",["👃 Nose","👀 Eyes","👂 Ears"],"You chew with your <b>teeth</b>. Chomp, chomp!"],
+  [0.5,"❤️","What goes thump, thump inside your chest?","❤️ Heart",["🦶 Foot","👃 Nose","🦷 Tooth"],"Your <b>heart</b> goes thump, thump all day long!"],
+ ]},
+ { id: "p_food", group: "pre", name: "Yummy Food", emoji: "🍎", intro: "Time for a snack! Let's learn about yummy food.", qs: [
+  [0,"🐝","What do bees make?","🍯 Honey",["🥛 Milk","🍞 Bread","🧀 Cheese"],"Bees make sweet <b>honey</b>."],
+  [0,"🐄","What do we drink that comes from a cow?","🥛 Milk",["🧃 Juice","💧 Water","🍯 Honey"],"Cows give us <b>milk</b>. It helps your bones grow strong!"],
+  [0,"🐔","What do chickens lay?","🥚 Eggs",["🍎 Apples","🥛 Milk","🍌 Bananas"],"Chickens lay <b>eggs</b>."],
+  [0,"🐰","What orange vegetable do bunnies love?","🥕 Carrot",["🍌 Banana","🍕 Pizza","🍪 Cookie"],"Bunnies love to munch a crunchy <b>carrot</b>."],
+  [0,"🐒","What yellow fruit do monkeys love?","🍌 Banana",["🍎 Apple","🥕 Carrot","🍇 Grapes"],"Monkeys love <b>bananas</b>!"],
+  [0,"🍎","Which of these is a fruit?","🍎 Apple",["🍕 Pizza","🧀 Cheese","🍞 Bread"],"An <b>apple</b> is a fruit. It grows on a tree!"],
+  [0,"🍦","What cold treat do you lick from a cone?","🍦 Ice cream",["🍕 Pizza","🌭 Hot dog","🥪 Sandwich"],"<b>Ice cream</b> is cold and sweet. Lick it fast before it melts!"],
+  [0.5,"🍋","What sour yellow fruit do we use to make lemonade?","🍋 Lemon",["🍌 Banana","🍎 Apple","🍓 Strawberry"],"Lemonade is made from <b>lemons</b>. Sour!"],
+  [0.5,"🍿","What is popcorn made from?","🌽 Corn",["🥕 Carrots","🍎 Apples","🥔 Potatoes"],"Popcorn is made from <b>corn</b>. Pop, pop, pop!"],
+  [0.5,"🍕","What melty food goes on top of a pizza?","🧀 Cheese",["🍌 Banana","🍦 Ice cream","🍪 Cookie"],"Pizza has stretchy, melty <b>cheese</b> on top."],
+  [0.5,"🥣","What do you use to eat soup?","🥄 Spoon",["🔪 Knife","✏️ Pencil","🖍️ Crayon"],"You eat soup with a <b>spoon</b>. Slurp!"],
+  [0.5,"🥦","Which of these is a vegetable?","🥦 Broccoli",["🍪 Cookie","🍰 Cake","🍬 Candy"],"<b>Broccoli</b> is a vegetable. It looks like a tiny tree!"],
+ ]},
+ { id: "p_go", group: "pre", name: "Beep Beep!", emoji: "🚗", intro: "Vroom! Cars, trucks, trains, and planes!", qs: [
+  [0,"☁️","What flies high in the sky?","✈️ Airplane",["🚗 Car","🚂 Train","⛵ Boat"],"An <b>airplane</b> flies high in the sky. Zoom!"],
+  [0,"🌊","What floats on the water?","⛵ Boat",["🚌 Bus","🚲 Bike","🚜 Tractor"],"A <b>boat</b> floats on the water."],
+  [0,"🛤️","What goes “choo choo” on the tracks?","🚂 Train",["✈️ Airplane","⛵ Boat","🚲 Bike"],"A <b>train</b> goes “choo choo!”"],
+  [0,"🏫","What big yellow vehicle takes kids to school?","🚌 School bus",["🚒 Fire truck","🚜 Tractor","🚀 Rocket"],"The <b>school bus</b> is big and yellow."],
+  [0,"🔥","What has a long ladder and helps put out fires?","🚒 Fire truck",["🚌 School bus","🚲 Bike","⛵ Boat"],"Firefighters ride a <b>fire truck</b>."],
+  [0,"🌙","What blasts off into space?","🚀 Rocket",["🚂 Train","🚌 Bus","🚜 Tractor"],"A <b>rocket</b> blasts off into space! 3, 2, 1, liftoff!"],
+  [0,"🦶","What has pedals and 2 wheels?","🚲 Bike",["🚗 Car","🚒 Fire truck","✈️ Airplane"],"You pedal a <b>bike</b> with your feet."],
+  [0.5,"🌾","What does a farmer drive on the farm?","🚜 Tractor",["🚀 Rocket","⛵ Boat","🚑 Ambulance"],"A farmer drives a <b>tractor</b>."],
+  [0.5,"🌀","What has spinning blades on top and flies?","🚁 Helicopter",["🚂 Train","🚌 Bus","🚲 Bike"],"A <b>helicopter</b> has blades that spin around and around."],
+  [0.5,"🏥","What takes sick people to the hospital?","🚑 Ambulance",["🚜 Tractor","🚀 Rocket","🚲 Bike"],"An <b>ambulance</b> hurries sick people to the hospital."],
+  [0.5,"🚦","What color light means STOP?","🔴 Red",["🟢 Green","🔵 Blue","🟣 Purple"],"<b>Red</b> means stop!"],
+  [0.5,"🚥","What color light means GO?","🟢 Green",["🔴 Red","🟣 Purple","🟤 Brown"],"<b>Green</b> means go!"],
+ ]},
+ { id: "p_weather", group: "pre", name: "Weather & Sky", emoji: "🌈", intro: "Sun, rain, snow, and rainbows!", qs: [
+  [0,"😎","What shines in the sky during the day?","☀️ Sun",["🌙 Moon","⭐ Star","🌈 Rainbow"],"The <b>sun</b> shines during the day. It keeps us warm."],
+  [0,"🛏️","What do we see in the sky at night?","🌙 Moon",["☀️ Sun","🌈 Rainbow","🌷 Flower"],"We see the <b>moon</b> and stars at night."],
+  [0,"💧","What falls from the clouds and makes puddles?","🌧️ Rain",["🍎 Apples","🎈 Balloons","🍪 Cookies"],"<b>Rain</b> falls from the clouds. Splash in the puddles!"],
+  [0,"🌧️","What do you hold over your head to stay dry in the rain?","☂️ Umbrella",["🍦 Ice cream","⚽ Ball","📚 Book"],"An <b>umbrella</b> keeps you dry."],
+  [0,"❄️","What is cold and white and falls in winter?","❄️ Snow",["🌧️ Rain","🍃 Leaves","☀️ Sun"],"<b>Snow</b> falls when it's very cold."],
+  [0,"🥕","What can you build out of snow?","⛄ Snowman",["🏰 Castle","🚗 Car","🌳 Tree"],"You can build a <b>snowman</b>! Give him a carrot nose."],
+  [0,"🌦️","What colorful arch can you see after it rains?","🌈 Rainbow",["⭐ Star","🌙 Moon","❄️ Snow"],"A <b>rainbow</b> has lots of colors!"],
+  [0.5,"☁️","What is white and fluffy and floats in the sky?","☁️ Cloud",["🌙 Moon","🌈 Rainbow","⚡ Lightning"],"A <b>cloud</b> is white and fluffy, like cotton candy."],
+  [0.5,"🥶","What do you wear to stay warm when it's cold outside?","🧥 Coat",["🩳 Shorts","🕶️ Sunglasses","👙 Swimsuit"],"A warm <b>coat</b> keeps you cozy."],
+  [0.5,"💨","What flies in the sky when the wind blows?","🪁 Kite",["🚲 Bike","🧸 Teddy bear","🛏️ Bed"],"The wind makes a <b>kite</b> fly up high!"],
+  [0.5,"⛈️","What makes a big BOOM in a storm?","⚡ Thunder",["🌈 Rainbow","☀️ Sun","⛄ Snowman"],"<b>Thunder</b> goes BOOM in a storm. It's loud but it can't hurt you inside!"],
+  [0.5,"🍂","In which season do leaves fall off the trees?","🍂 Fall",["☀️ Summer","🌷 Spring","❄️ Winter"],"Leaves fall in the <b>fall</b>. Jump in the leaf pile!"],
+ ]},
+ { id: "p_opposites", group: "pre", name: "Opposites", emoji: "↕️", intro: "Big and small, hot and cold! Let's learn opposites.", qs: [
+  [0,"🐘","What is the opposite of big?","🐭 Small",["🐘 Tall","🔥 Hot","☀️ Day"],"The opposite of big is <b>small</b>. An elephant is big. A mouse is small."],
+  [0,"🔥","What is the opposite of hot?","🥶 Cold",["🐢 Slow","😢 Sad","⬇️ Down"],"The opposite of hot is <b>cold</b>."],
+  [0,"⬆️","What is the opposite of up?","⬇️ Down",["🌙 Night","🐭 Small","🥶 Cold"],"The opposite of up is <b>down</b>."],
+  [0,"☀️","What is the opposite of day?","🌙 Night",["⬆️ Up","😀 Happy","🔥 Hot"],"The opposite of day is <b>night</b>."],
+  [0,"😀","What is the opposite of happy?","😢 Sad",["🥶 Cold","🐇 Fast","⬆️ Up"],"The opposite of happy is <b>sad</b>."],
+  [0,"🐇","What is the opposite of fast?","🐢 Slow",["😀 Happy","⬇️ Down","🌙 Night"],"The opposite of fast is <b>slow</b>. A bunny is fast. A turtle is slow."],
+  [0,"🚪","What is the opposite of open?","🔒 Closed",["⬆️ Up","🔥 Hot","🐢 Slow"],"The opposite of open is <b>closed</b>."],
+  [0.5,"🦒","What is the opposite of tall?","🐁 Short",["🔥 Hot","😢 Sad","☀️ Day"],"The opposite of tall is <b>short</b>. A giraffe is tall!"],
+  [0.5,"💦","What is the opposite of wet?","🏜️ Dry",["🥶 Cold","🐇 Fast","⬆️ Up"],"The opposite of wet is <b>dry</b>."],
+  [0.5,"📢","What is the opposite of loud?","🤫 Quiet",["🐇 Fast","🥶 Cold","☀️ Day"],"The opposite of loud is <b>quiet</b>. Shhh!"],
+  [0.5,"🥛","What is the opposite of full?","🍽️ Empty",["🔥 Hot","⬆️ Up","😀 Happy"],"The opposite of full is <b>empty</b>."],
+  [0.5,"🧊","What is the opposite of soft?","🪨 Hard",["😢 Sad","🌙 Night","🐢 Slow"],"The opposite of soft is <b>hard</b>. A pillow is soft. A rock is hard."],
+ ]},
+ { id: "p_friends", group: "pre", name: "Cartoon Friends", emoji: "🐾", intro: "PAW Patrol, Mickey, Elmo, and more!", qs: [
+  [0,"🐭","Which mouse is Mickey's friend and wears a big bow?","🎀 Minnie Mouse",["🦆 Donald Duck","🐶 Pluto","🐻 Pooh"],"<b>Minnie Mouse</b> is Mickey's best friend. She loves big bows!"],
+  [0,"🍯","Which bear loves to eat honey?","🐻 Winnie the Pooh",["🐶 Bluey","🐷 Peppa","🐭 Mickey"],"<b>Winnie the Pooh</b> loves honey!"],
+  [0,"🔴","What color is Elmo?","🔴 Red",["🔵 Blue","🟢 Green","🟡 Yellow"],"Elmo is fuzzy and <b>red</b>. He lives on Sesame Street."],
+  [0,"🍌","What yellow fruit do the Minions love?","🍌 Banana",["🍎 Apple","🍇 Grapes","🍓 Strawberry"],"Minions LOVE <b>bananas</b>! They yell “Banana!”"],
+  [0,"🐷","What kind of animal is Peppa?","🐷 Pig",["🐶 Dog","🐱 Cat","🐰 Bunny"],"Peppa is a <b>pig</b>. She loves jumping in muddy puddles!"],
+  [0,"💙","What kind of animal is Bluey?","🐶 Dog",["🐱 Cat","🐷 Pig","🐻 Bear"],"Bluey is a blue puppy <b>dog</b>!"],
+  [0,"🚒","Which PAW Patrol pup is the fire pup?","🚒 Marshall",["🚓 Chase","🚁 Skye","🚧 Rubble"],"<b>Marshall</b> is the fire pup. He drives a fire truck!"],
+  [0.5,"🚓","Which PAW Patrol pup is the police pup?","🚓 Chase",["🚒 Marshall","🚁 Skye","🚧 Rubble"],"<b>Chase</b> is the police pup. Chase is on the case!"],
+  [0.5,"🚁","Which PAW Patrol pup flies a helicopter?","🚁 Skye",["🚧 Rubble","🚓 Chase","🚒 Marshall"],"<b>Skye</b> flies a pink helicopter. “This pup's gotta fly!”"],
+  [0.5,"🍄","What color is Mario's hat?","🔴 Red",["🟢 Green","🟣 Purple","🟡 Yellow"],"Mario wears a <b>red</b> hat. His brother Luigi wears green!"],
+  [0.5,"🐯","What kind of animal is Daniel Tiger?","🐯 Tiger",["🦁 Lion","🐻 Bear","🐱 Cat"],"Daniel is a little <b>tiger</b>. He wears a red sweater."],
+  [0.5,"🐕","What is the name of Mickey Mouse's dog?","🐶 Pluto",["🐻 Pooh","🐷 Peppa","💙 Bluey"],"Mickey's dog is named <b>Pluto</b>."],
  ]},
 ];
 
@@ -2182,20 +2353,21 @@ const GROWN = {
    ("*" = any kid category), grown-ups get questions from the `grown` sections of GROWN. */
 const FAMILY = [
   { id: "fam_history", name: "History",          emoji: "🏛️", intro: "Let's travel back in time!",                    kids: ["history", "castles"], grown: ["History", "U.S. Presidents"] },
-  { id: "fam_science", name: "Science & Nature", emoji: "🔬", intro: "Animals, space, dinosaurs, and how things work!", kids: ["animals", "space", "body", "earth", "plants", "ocean", "dinos", "dinoexperts", "science", "inventions"], grown: ["Science"] },
+  { id: "fam_science", name: "Science & Nature", emoji: "🔬", intro: "Animals, space, dinosaurs, and how things work!", kids: ["animals", "space", "body", "earth", "plants", "ocean", "dinos", "dinoexperts", "science", "inventions", "p_sounds", "p_babies", "p_body", "p_weather"], grown: ["Science"] },
   { id: "fam_books",   name: "Books",            emoji: "📚", intro: "Let's remember some great books and stories!",  kids: ["stories", "dragonmasters", "galaxyzack", "treehouse", "binderofdoom"], grown: ["Literature"] },
   { id: "fam_geo",     name: "Geography",        emoji: "🌎", intro: "Grab your map! Let's travel the world.",       kids: ["maps", "world"], grown: ["Geography"] },
   { id: "fam_sports",  name: "Sports",           emoji: "🏆", intro: "Lace up! It's game time.",                      kids: ["soccer", "hoops", "baltimore", "olympics"], grown: ["Sports"] },
-  { id: "fam_movies",  name: "Movies & TV",      emoji: "🎬", intro: "Grab the popcorn! It's movie night.",           kids: ["disney", "jurassic", "starwars", "movienight", "cartoons"], grown: ["Pop Culture"] },
-  { id: "fam_words",   name: "Words",            emoji: "🔤", intro: "Let's play with letters and words!",            kids: ["words"], grown: ["Word Origins"] },
-  { id: "fam_food",    name: "Food",             emoji: "🍕", intro: "Time to eat! Let's learn about yummy food.",     kids: ["food"], grown: ["Food & Drink"] },
+  { id: "fam_movies",  name: "Movies & TV",      emoji: "🎬", intro: "Grab the popcorn! It's movie night.",           kids: ["disney", "jurassic", "starwars", "movienight", "cartoons", "p_friends"], grown: ["Pop Culture"] },
+  { id: "fam_words",   name: "Words",            emoji: "🔤", intro: "Let's play with letters and words!",            kids: ["words", "p_abc"], grown: ["Word Origins"] },
+  { id: "fam_food",    name: "Food",             emoji: "🍕", intro: "Time to eat! Let's learn about yummy food.",     kids: ["food", "p_food"], grown: ["Food & Drink"] },
   { id: "fam_myths",   name: "Myths & Legends",  emoji: "🦄", intro: "Gods, heroes, and magical creatures!",          kids: ["myths"], grown: ["Mythology"] },
-  { id: "fam_arts",    name: "Art & Music",      emoji: "🎨", intro: "Grab a paintbrush and tune up!",                kids: ["arts"], grown: ["Art & Architecture", "Classical Music"] },
+  { id: "fam_arts",    name: "Art & Music",      emoji: "🎨", intro: "Grab a paintbrush and tune up!",                kids: ["arts", "p_colors", "p_shapes"], grown: ["Art & Architecture", "Classical Music"] },
   { id: "fam_grab",    name: "Grab Bag",         emoji: "🎁", intro: "A little bit of everything!",                   kids: ["*"], grown: ["Potpourri"] },
 ];
 const ROLES = [{ id: "kid", name: "Kid", icon: "🧒" }, { id: "grown", name: "Grown-up", icon: "🧑" }];
 
 const LEVELS = [
+  { id: "pre",    name: "Preschool",     sub: "Ages 3 to 5, with pictures", range: [0, 0.5] },
   { id: "little", name: "1st–2nd grade", sub: "Little learners", range: [1, 2] },
   { id: "middle", name: "2nd–4th grade", sub: "Getting Kids", range: [2, 4] },
   { id: "big",    name: "4th–5th grade", sub: "Big kids", range: [4, 5] },
@@ -2213,6 +2385,14 @@ const ANSWER_STYLES = [
   { id: "say",  name: "Say it out loud",     sub: "Harder! No choices to help" },
 ];
 /* A few kid questions only make sense with the choices showing ("Which of these..."), so they keep them. */
+/* Preschool answers start with a picture ("🐄 Cow"). It's shown big so kids who can't read yet can pick by looking,
+   and emoji are never spoken (speech would read out "cow face"). */
+const PIC_RE = /^((?:[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]|\uFE0F|\u200D)+)\s+(.+)$/u;
+const EMO_RE = /(?:[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]|\uFE0F|\u200D)/gu;
+function choiceLabel(c) {
+  const m = PIC_RE.exec(c);
+  return m ? `<span class="cpic" aria-hidden="true">${m[1]}</span><span>${esc(m[2])}</span>` : `<span>${esc(c)}</span>`;
+}
 const needsChoices = (item) => /which of these|which word (rhymes|starts)/i.test(item.text);
 const TOPICS = [
   { id: "mix",    name: "Mix it up",    sub: "School stuff and favorites" },
@@ -2282,8 +2462,14 @@ function gk(key) {
 /* A board column's topic: a kid category in the normal game, a shared topic in the Family game. */
 const catById = (id) => BANK.find((c) => c.id === id) || FAMILY.find((c) => c.id === id);
 
-const kidCands = (ids) => (ids.includes("*") ? BANK : BANK.filter((c) => ids.includes(c.id)))
-  .flatMap((cat) => cat.qs.map((item, i) => ({ k: cat.id + "-" + i, g: item[0], a: item[3].toLowerCase() })));
+/* Preschool questions (group "pre") are only used at the Preschool level, and only they are. */
+const preGame = () => gameLevel().id === "pre";
+const levelFits = (c) => (c.group === "pre") === preGame();
+function kidCands(ids) {
+  let cats = BANK.filter((c) => (ids.includes("*") || ids.includes(c.id)) && levelFits(c));
+  if (!cats.length) cats = BANK.filter(levelFits); // a Family topic with no preschool questions borrows from all of them
+  return cats.flatMap((cat) => cat.qs.map((item, i) => ({ k: cat.id + "-" + i, g: item[0], a: item[3].toLowerCase() })));
+}
 
 /* How long ago a kid question was played: 0 = never, up to 1 = most recent. bb-seen is kept oldest first. */
 function seenAge() {
@@ -2337,12 +2523,14 @@ function pickGrown(fam, used, n = 5) {
 
 const gameLevel = () => LEVELS.find((l) => l.id === prefs.level) || LEVELS[3];
 const fitsTopics = (c) => prefs.topics === "mix" || (prefs.topics === "fun") === (c.group === "fun");
+/* Preschool has its own topics and ignores the Topics setting. */
+const boardFits = (c) => levelFits(c) && (preGame() || fitsTopics(c));
 
 /* Five topics that haven't been used yet this game. Mix = at least 2 of each kind. */
 function chooseCats(usedIds, family) {
   if (family) return shuffle(FAMILY.filter((c) => !usedIds.includes(c.id))).slice(0, 5);
-  const avail = BANK.filter((c) => !usedIds.includes(c.id) && fitsTopics(c));
-  if (prefs.topics !== "mix") return shuffle(avail).slice(0, 5);
+  const avail = BANK.filter((c) => !usedIds.includes(c.id) && boardFits(c));
+  if (prefs.topics !== "mix" || preGame()) return shuffle(avail).slice(0, 5);
   const school = shuffle(avail.filter((c) => c.group !== "fun"));
   const fun = shuffle(avail.filter((c) => c.group === "fun"));
   const rest = shuffle(school.slice(2).concat(fun.slice(2)));
@@ -2374,7 +2562,7 @@ function newGame() {
   const used = new Set();
   const boardCats = chooseCats([], family);
   // Final question: a topic not on the board, hardest kid question for the chosen grades
-  const finalCat = pick(family ? FAMILY.filter((c) => !boardCats.includes(c)) : BANK.filter((c) => !boardCats.includes(c) && fitsTopics(c)));
+  const finalCat = pick(family ? FAMILY.filter((c) => !boardCats.includes(c)) : BANK.filter((c) => !boardCats.includes(c) && boardFits(c)));
   const cols = buildCols(boardCats, 1, family, used);
   const fk = pickClues(kidCands(family ? finalCat.kids : [finalCat.id]), [level.range[1], level.range[1]], used, 1)[0];
   const fp = family ? pickGrown(finalCat, used, 1)[0] : null;
@@ -2383,6 +2571,7 @@ function newGame() {
     family,
     penalty: penaltySetting(),
     say: prefs.answers === "say",
+    pre: level.id === "pre",
     round: 1,
     players: prefs.names.slice(0, prefs.count).map((n, i) => ({ name: (n || "").trim() || DEFAULT_NAMES[i], score: 0, role: family ? prefs.roles[i] || "kid" : "kid" }))
       .concat(prefs.bot && !family ? [{ name: BOT_NAME, score: 0, bot: true }] : []),
@@ -2414,7 +2603,7 @@ function speak(text) {
   if (!canSpeak) return;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(plain(text));
+    const u = new SpeechSynthesisUtterance(plain(text).replace(EMO_RE, "").replace(/\s+/g, " ").trim());
     u.rate = 0.9; u.pitch = 1.05;
     speechSynthesis.speak(u);
   } catch (e) {}
@@ -2486,15 +2675,16 @@ function renderHome() {
       ${fam ? `<div class="roles" role="group" aria-label="Player ${i + 1} plays as">${ROLES.map((r) =>
         `<button type="button" class="chip mini" data-p="${i}" data-role="${r.id}" aria-pressed="${(prefs.roles[i] || "kid") === r.id}">${r.icon} ${r.name}</button>`).join("")}</div>` : ""}</div>`).join("");
   $("bot-toggle").hidden = fam;
-  $("level-hint").textContent = fam ? "This sets the kid questions. Grown-ups get real Jeopardy-style clues." : "Easy questions are worth 100. The hardest are worth 500.";
-  $("topics-hint").textContent = fam ? "Everyone shares these topics. Each game picks 5 of them." : "Favorites are books, sports, movies, and TV.";
-  $("topics").hidden = fam;
+  $("level-hint").textContent = fam ? "This sets the kid questions. Grown-ups get real Jeopardy-style clues." : prefs.level === "pre" ? "Preschool answers have pictures, so you don't need to read. Turn on “Read questions out loud”!" : "Easy questions are worth 100. The hardest are worth 500.";
+  const pre = prefs.level === "pre" && !fam;
+  $("topics-hint").textContent = fam ? "Everyone shares these topics. Each game picks 5 of them." : pre ? "Preschool has its own topics. Each game picks 5 of them." : "Favorites are books, sports, movies, and TV.";
+  $("topics").hidden = fam || pre;
   $("penalty").innerHTML = PENALTIES.filter((o) => fam || !o.family).map((o) =>
     `<button type="button" class="chip" data-pen="${o.id}" aria-pressed="${penaltySetting() === o.id}">${o.name}<small>${o.sub}</small></button>`).join("");
   $("answers").innerHTML = ANSWER_STYLES.map((o) =>
     `<button type="button" class="chip" data-ans="${o.id}" aria-pressed="${(prefs.answers || "pick") === o.id}">${o.name}<small>${o.sub}</small></button>`).join("");
-  $("fam-topics").hidden = !fam;
-  $("fam-topics").innerHTML = FAMILY.map((t) => `<span class="chip mini static">${t.emoji} ${esc(t.name)}</span>`).join("");
+  $("fam-topics").hidden = !fam && !pre;
+  $("fam-topics").innerHTML = (pre ? BANK.filter((c) => c.group === "pre") : FAMILY).map((t) => `<span class="chip mini static">${t.emoji} ${esc(t.name)}</span>`).join("");
   $("levels").innerHTML = LEVELS.map((l) =>
     `<button type="button" class="chip" data-level="${l.id}" aria-pressed="${prefs.level === l.id}">${l.name}<small>${l.sub}</small></button>`).join("");
   $("read-toggle").setAttribute("aria-pressed", String(prefs.read && canSpeak));
@@ -2533,7 +2723,7 @@ $("player-count").addEventListener("click", (e) => {
 });
 $("levels").addEventListener("click", (e) => {
   const b = e.target.closest("[data-level]"); if (!b) return;
-  prefs.level = b.dataset.level; save("bb-prefs", prefs); renderHome(); sndTap();
+  readNames(); prefs.level = b.dataset.level; save("bb-prefs", prefs); renderHome(); sndTap();
 });
 $("penalty").addEventListener("click", (e) => {
   const b = e.target.closest("[data-pen]"); if (!b) return;
@@ -2625,6 +2815,7 @@ function renderBoard() {
     `<div class="score ${multi && i === S.turn ? "turn" : ""}"><span>${nameTag(p)}</span><span class="pts">${p.score}</span></div>`).join("");
   const now = S.players[S.turn], botTurn = isBot(now);
   $("round-tag").textContent = (S.round === 2 ? "Double Jeopardy · Double points!" : "Round 1")
+    + (S.pre ? " · Preschool" : "")
     + (S.penalty === "all" ? " · Misses lose points" : S.penalty === "grown" && S.family ? " · Grown-up misses lose points" : "")
     + (S.say ? " · Say it out loud" : "");
   $("round-tag").classList.toggle("double", S.round === 2);
@@ -2753,7 +2944,7 @@ function openClue(ci, ri, boost, bet, who = S.turn, passed = []) {
     ${boost ? `<div class="star-banner boost">🦸 Grown-up question · Triple points! 🦸</div>` : grown ? `<span class="grown-tag">Grown-up question</span>` : ""}
     <p class="q" id="clue-q">${esc(item.text)}</p>
     ${grown || say ? `<p class="say-hint">${boost ? "Say your answer out loud. Then a grown-up can show the answer and check it!" : "Say your answer out loud, then show the answer."}</p>` : `<div class="choices" id="choices">
-      ${current.order.map((c, i) => `<button type="button" class="choice" data-i="${i}"><span class="k">${"ABCD"[i]}</span><span>${esc(c)}</span></button>`).join("")}
+      ${current.order.map((c, i) => `<button type="button" class="choice" data-i="${i}"><span class="k">${"ABCD"[i]}</span>${choiceLabel(c)}</button>`).join("")}
     </div>`}
     <div id="clue-result"></div>
     <div class="clue-actions" id="clue-actions">
@@ -2941,7 +3132,7 @@ function renderFinal() {
       ${grown ? `<span class="grown-tag">Grown-up question</span>` : ""}
       <p class="q" id="clue-q">${esc(item.text)}</p>
       ${grown || say ? `<p class="say-hint">Say your answer out loud, then show the answer.</p>`
-        : `<div class="choices" id="f-choices">${order.map((c, i) => `<button type="button" class="choice" data-i="${i}"><span class="k">${"ABCD"[i]}</span><span>${esc(c)}</span></button>`).join("")}</div>`}
+        : `<div class="choices" id="f-choices">${order.map((c, i) => `<button type="button" class="choice" data-i="${i}"><span class="k">${"ABCD"[i]}</span>${choiceLabel(c)}</button>`).join("")}</div>`}
       <div id="f-result" style="width:100%"></div><div class="clue-actions" id="f-actions">${canSpeak ? `<button type="button" class="btn alt small" id="f-speak">🔊 Read to me</button>` : ""}</div>`;
     const sayText = grown || say ? item.text : item.text + " " + order.map((c, i) => "ABCD"[i] + ". " + c + ".").join(" ");
     const sayQ = () => speak(sayText);
