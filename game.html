@@ -286,6 +286,10 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; text-transform:
           <span class="knob" aria-hidden="true"></span>
           <span><b>Read questions out loud</b><span class="t">Great for new readers</span></span>
         </button>
+        <button class="toggle" id="music-toggle" type="button" aria-pressed="true">
+          <span class="knob" aria-hidden="true"></span>
+          <span><b>Play Jeopardy music</b><span class="t">Home, thinking time, and Final Jeopardy. Starts after your first tap.</span></span>
+        </button>
         <p class="sub-h">Wrong answers on the board</p>
         <div class="chips" id="penalty" role="group" aria-label="Wrong answers on the board"></div>
         <p class="sub-h" id="answers-h">How kids answer</p>
@@ -2451,7 +2455,7 @@ const DEFAULT_NAMES = ["Player 1", "Player 2", "Player 3", "Player 4"];
 function load(key, fallback) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } }
 function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
 
-let prefs = Object.assign({ count: 1, names: DEFAULT_NAMES.slice(), level: "all", read: true, bot: false, botLevel: "medium", topics: "mix", family: false, roles: ["kid", "grown", "grown", "kid"], penalty: "off", answers: "pick" }, load("bb-prefs", {}));
+let prefs = Object.assign({ count: 1, names: DEFAULT_NAMES.slice(), level: "all", read: true, music: true, bot: false, botLevel: "medium", topics: "mix", family: false, roles: ["kid", "grown", "grown", "kid"], penalty: "off", answers: "pick" }, load("bb-prefs", {}));
 /* Each player has their own level and answer style (older saves had one setting for everyone). */
 if (!Array.isArray(prefs.levels)) prefs.levels = [0, 1, 2, 3].map(() => prefs.level || "all");
 if (!Array.isArray(prefs.says)) prefs.says = [0, 1, 2, 3].map(() => prefs.answers || "pick");
@@ -2676,16 +2680,57 @@ function startDoubleRound() {
 
 /* ===== Speech & sound ===== */
 const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+// A local recording, shared by all music cues. See assets/audio/README.md for its source.
+const themeMusic = new Audio("assets/audio/jeopardy-think.mp3");
+themeMusic.preload = "auto";
+themeMusic.loop = true;
+themeMusic.volume = 0.28;
+let musicCue = null, speechActive = false, speechToken = 0, questionReadTimer = null;
+function syncMusic() {
+  if (!prefs.music || !musicCue || speechActive || document.hidden) { themeMusic.pause(); return; }
+  // Autoplay may be blocked until a tap/key press. Keep the cue and retry on that interaction.
+  if (themeMusic.paused) {
+    try { themeMusic.play()?.catch(() => {}); } catch (e) {}
+  }
+}
+function setMusic(cue) {
+  if (cue !== musicCue) {
+    themeMusic.pause();
+    try { themeMusic.currentTime = 0; } catch (e) {}
+    musicCue = cue;
+  }
+  syncMusic();
+}
+// Safari recognizes completed taps/clicks. Capture them before a Start button changes the cue.
+document.addEventListener("click", syncMusic, true);
+document.addEventListener("touchend", syncMusic, { capture: true, passive: true });
+document.addEventListener("keydown", syncMusic, true);
+document.addEventListener("visibilitychange", syncMusic);
 function speak(text) {
-  if (!canSpeak) return;
+  hush();
+  if (!canSpeak) { syncMusic(); return; }
+  const token = speechToken;
+  const finished = () => { if (token === speechToken) { speechActive = false; syncMusic(); } };
   try {
-    speechSynthesis.cancel();
+    speechActive = true;
+    syncMusic();
     const u = new SpeechSynthesisUtterance(plain(text).replace(EMO_RE, "").replace(/\s+/g, " ").trim());
     u.rate = 0.9; u.pitch = 1.05;
+    u.onend = u.onerror = finished;
     speechSynthesis.speak(u);
-  } catch (e) {}
+  } catch (e) { finished(); }
 }
-function hush() { if (canSpeak) try { speechSynthesis.cancel(); } catch (e) {} }
+function hush() {
+  clearTimeout(questionReadTimer); questionReadTimer = null;
+  speechToken++; speechActive = false;
+  if (canSpeak) try { speechSynthesis.cancel(); } catch (e) {}
+}
+function questionMusic(text, cue = "question") {
+  hush(); setMusic(null);
+  if (prefs.read && canSpeak) {
+    questionReadTimer = setTimeout(() => { questionReadTimer = null; speak(text); setMusic(cue); }, 150);
+  } else setMusic(cue);
+}
 
 let actx = null;
 function tone(freqs, dur = 0.14, type = "triangle", gap = 0.11) {
@@ -2737,6 +2782,7 @@ function show(screen) {
   ["home", "lesson", "board", "final"].forEach((s) => { $("scr-" + s).hidden = s !== screen; });
   $("modal").hidden = true;
   if (S) S.screen = screen;
+  setMusic(screen === "home" ? "home" : null);
   window.scrollTo(0, 0);
 }
 
@@ -2779,6 +2825,7 @@ function renderHome() {
     `<button type="button" class="chip" data-level="${l.id}" aria-pressed="${G.lvOf(0) === l.id}">${l.name}<small>${l.sub}</small></button>`).join("");
   $("read-toggle").setAttribute("aria-pressed", String(prefs.read && canSpeak));
   $("read-toggle").hidden = !canSpeak;
+  $("music-toggle").setAttribute("aria-pressed", String(prefs.music));
   $("topics").innerHTML = TOPICS.map((t) =>
     `<button type="button" class="chip" data-topic="${t.id}" aria-pressed="${prefs.topics === t.id}">${t.name}<small>${t.sub}</small></button>`).join("");
   $("bot-toggle").setAttribute("aria-pressed", String(prefs.bot));
@@ -2830,6 +2877,7 @@ $("answers").addEventListener("click", (e) => {
   readNames(); prefs.says[0] = b.dataset.ans; save("bb-prefs", prefs); renderHome(); sndTap();
 });
 $("read-toggle").addEventListener("click", () => { prefs.read = !prefs.read; save("bb-prefs", prefs); renderHome(); sndTap(); });
+$("music-toggle").addEventListener("click", () => { prefs.music = !prefs.music; save("bb-prefs", prefs); renderHome(); syncMusic(); });
 $("go-lesson").addEventListener("click", () => { readNames(); newGame(); startLesson(); });
 $("go-play").addEventListener("click", () => { readNames(); newGame(); startBoard(); });
 
@@ -2983,7 +3031,7 @@ function grownReveal(resEl, actEl, item, sayQ, onJudge) {
     const g = b.dataset.g;
     if (g === "speak") sayQ();
     else if (g === "show") {
-      hush(); sndTap();
+      setMusic(null); hush(); sndTap();
       const hint = resEl.parentNode.querySelector(".say-hint"); if (hint) hint.remove();
       resEl.innerHTML = `<div class="answer-box"><small>The answer is</small><b>${esc(item.a)}</b></div>`;
       actEl.innerHTML = `<button type="button" class="btn green" data-g="yes">✓ I got it</button><button type="button" class="btn red" data-g="no">✗ I missed it</button>`;
@@ -3037,6 +3085,7 @@ function openStarBet(ci, ri) {
 /* boost: a kid chose to try the grown-up question for triple points (Family game). bet: the Daily Double bet.
    who: the player answering (the picker, or the next player after a pass). passed: players who already passed this square. */
 function openClue(ci, ri, boost, bet, who = S.turn, passed = []) {
+  setMusic(null); hush();
   const col = S.cols[ci], cl = col.clues[ri], cat = catById(col.cat);
   const isStar = S.stars.some((s) => s.c === ci && s.r === ri);
   if (isStar && bet === undefined) return openStarBet(ci, ri);
@@ -3067,8 +3116,10 @@ function openClue(ci, ri, boost, bet, who = S.turn, passed = []) {
     </div>`;
   $("modal").hidden = false;
   if (boost) sndStar(); else sndTap();
-  const sayQ = () => speak(grown || say ? item.text : item.text + " " + current.order.map((c, i) => "ABCD"[i] + ". " + c + ".").join(" "));
-  if (prefs.read) setTimeout(() => { if (passer) speak(passer.name + " passed. " + player.name + ", your chance! "); sayQ(); }, 150);
+  const sayText = (passer ? passer.name + " passed. " + player.name + ", your chance! " : "")
+    + (grown || say ? item.text : item.text + " " + current.order.map((c, i) => "ABCD"[i] + ". " + c + ".").join(" "));
+  const sayQ = () => speak(sayText);
+  questionMusic(sayText);
   if (grown || say) {
     grownReveal($("clue-result"), $("clue-actions"), item, sayQ, settle);
     // The boost and pass buttons go away once the answer is shown
@@ -3107,6 +3158,7 @@ function answer(i) {
 }
 /* Score the square and show the result (kid, grown-up, or Robo). */
 function settle(ok) {
+  setMusic(null); hush();
   current.answered = true;
   const cl = S.cols[current.ci].clues[current.ri];
   cl.done = true; cl.ok = ok; cl.by = current.who;
@@ -3132,7 +3184,7 @@ function settle(ok) {
    A Daily Double belongs to the picker only, so passing it (or everyone passing) leaves the square unanswered. */
 function passClue() {
   if (!current || current.answered) return;
-  hush(); sndTap();
+  setMusic(null); hush(); sndTap();
   const { ci, ri, who, isStar } = current, passed = current.passed.concat(who);
   const n = S.players.length;
   let next = -1;
@@ -3159,6 +3211,7 @@ function passClue() {
   if (prefs.read) speak(head + " The answer is " + current.item.a + ". " + (current.grown ? "" : plain(current.item.f)));
 }
 function closeClue() {
+  setMusic(null);
   hush();
   botCancel();
   $("modal").hidden = true;
@@ -3207,6 +3260,7 @@ function botWager(sc, opts) {
 }
 function renderFinal() {
   const F = S.final, cat = catById(F.cat), card = $("final-card");
+  setMusic(null); hush();
   const multi = S.players.length > 1;
   if (F.step === 0) {
     card.innerHTML = `<div class="trophy" aria-hidden="true">⭐</div><h2>The Final Jeopardy!</h2>
@@ -3215,6 +3269,7 @@ function renderFinal() {
       <button type="button" class="btn big" id="f-go">Let's do it! ▶</button>`;
     $("f-go").onclick = () => { F.step = 1; renderFinal(); };
     if (prefs.read) speak("The Final Jeopardy! One last question about " + cat.name + ". First, choose how many points to bet.");
+    setMusic("final");
     return;
   }
   const p = S.players[F.player], bot = isBot(p);
@@ -3233,6 +3288,7 @@ function renderFinal() {
         if (prefs.read) speak(p.name + " bets " + o.v + "!");
         botWait(1600, () => choose(o));
       });
+      setMusic("final");
       return;
     }
     card.innerHTML = `<h2>${multi ? esc(p.name) + ", place your bet" : "Place your bet"}</h2>
@@ -3244,6 +3300,7 @@ function renderFinal() {
       choose(opts.find((o) => o.v === +b.dataset.v));
     };
     if (prefs.read) speak((multi ? p.name + ", " : "") + "place your bet. You have " + sc + " points.");
+    setMusic("final");
     return;
   }
   if (F.step === 2) {
@@ -3258,9 +3315,10 @@ function renderFinal() {
     const sayText = grown || say ? item.text : item.text + " " + order.map((c, i) => "ABCD"[i] + ". " + c + ".").join(" ");
     const sayQ = () => speak(sayText);
     if ($("f-speak")) $("f-speak").onclick = sayQ;
-    if (prefs.read) setTimeout(sayQ, 150);
+    questionMusic(sayText, "final");
     const settleFinal = (ok) => {
       if (F.answers[F.player] !== undefined) return;
+      setMusic(null); hush();
       const w = F.wagers[F.player];
       F.answers[F.player] = ok;
       if (ok) p.score += w.v; else if (!w.free) p.score -= w.v;
